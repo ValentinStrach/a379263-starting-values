@@ -1,0 +1,141 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,geometry,booktabs,array}
+\geometry{margin=2.6cm}
+\usepackage[hidelinks,pdftitle={A coprimality sequence that stops: OEIS A379263 from other starting values},pdfauthor={Valentin Strach}]{hyperref}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem*{lemmaA}{Lemma A}
+\newtheorem{question}{Question}
+\newcommand{\lean}[1]{{\renewcommand{\_}{\textunderscore\allowbreak}\texttt{#1}}}
+\setlength{\emergencystretch}{3em}
+\title{A coprimality sequence that stops:\\ OEIS A379263 from other starting values}
+\author{Valentin Strach\\ \small Progresser en maths, \url{https://progresser-en-maths.com}}
+\date{23 December 2026\\[2pt] \small Preprint, not peer reviewed. Proofs, code and text written by an AI system;\\ see ``Contributions and use of AI''.}
+\begin{document}
+\maketitle
+\begin{abstract}
+In OEIS A379263 (D.~J.~Sycamore, 2024) the first terms are $1,2,3$ and each new term is the least unused positive integer that is coprime to $a(n-3)$ and not coprime to $a(n-2)a(n-1)$. It was conjectured to be a permutation of the positive integers; CydeWeys, with a Gemini model, proved in Lean in November 2026 that it stops after $72\,888$ terms. We study the same rule from other starting values. Three odd starting values give at most $8$ terms, and a first value that is even, neither $2$ nor twice a prime, followed by two odd values gives at most $9$; both bounds are attained. If every start gives a finite sequence, then for fixed second and third values the lengths are bounded, whatever the first value: arbitrarily long finite sequences with the same second and third values would force an infinite one to exist. These statements are formalised in Lean~4 with Mathlib. By a short argument and exhaustive computation, not formalised, every start $x,2,3$ stops, after at most $231\,636\,561$ terms, reached for $x=47423$; so does every start $3,2,3r$ with $r$ prime, and so do the $24\,360$ starts of distinct integers up to $30$. Whether some start gives an infinite sequence is open, to our knowledge; a heuristic suggests that none does.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 11B83 (primary); 11A05, 68V20.\\
+\textbf{Keywords:} greedy sequence, coprimality, OEIS, twin primes, formal proof, Lean.
+
+\section{Introduction}
+\paragraph{The rule.} Start from three distinct positive integers $a(0),a(1),a(2)$. For $n\ge0$, let $a(n+3)$ be the least positive integer not used before that is coprime to $a(n)$ and not coprime to $a(n+1)a(n+2)$. If no integer qualifies, the sequence \emph{stops}; its \emph{length} is its number of terms. A start is \emph{infinite} if its sequence never stops.
+
+The start $1,2,3$ gives A379263 \cite{oeis}:
+\[1, 2, 3, 4, 9, 8, 15, 5, 21, 7, 6, 10, 12, 25, 27, 35, 14, 16, 18, 33,\dots\]
+Its entry, which refers to the Yellowstone permutation A098550 \cite{yellowstone}, contains an argument for infiniteness and conjectures that it is a permutation of the positive integers. This is false. CydeWeys, using the Antigravity agent and a Gemini model, proved in Lean that the sequence stops after $72\,888$ terms; the proof was accepted on Left to Solve \cite{lts} on 30 November 2026. The last three terms are $281\cdot283,\ 281^2,\ 283^2$: a new term would have to share the prime $281$ or $283$ with the last two terms and be coprime to $281\cdot 283$. That result is not ours. We recomputed it with two programs (largest term $420\,433$, least missing integer $35\,381$), but we did not recompile the Lean proof.
+
+\paragraph{What is established, and how.}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.60\textwidth}cc@{}}
+\toprule
+Statement & Proof on paper & Lean 4\\ \midrule
+Lemma \ref{stop}: stopping criterion & yes & yes\\
+Theorem \ref{odd}: three odd values, at most 8 terms, attained & yes & yes\\
+Theorem \ref{even}: even neutral, odd, odd, at most 9 terms, attained & yes & yes\\
+Theorem \ref{bounded}: conditional boundedness of lengths & yes & yes\\
+Proposition \ref{x23}: every start $x,2,3$ stops & with computation & no\\
+Proposition \ref{r}: every start $3,2,3r$, $r$ prime, stops & with computation & no\\
+Starts up to 30 stop & \multicolumn{2}{c}{computation}\\
+Every start stops & \multicolumn{2}{c}{conjecture, heuristic only}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The proofs are elementary. No mathematician has reviewed this work, and it has not been peer reviewed. To our knowledge other starting values had not been studied (Section~\ref{sec:prior}); we do not claim priority.
+
+\section{When does the sequence stop?}
+\begin{lemma}\label{stop} The term $a(n+3)$ does not exist if and only if every prime dividing $a(n+1)a(n+2)$ divides $a(n)$.\end{lemma}
+\begin{proof} If $a(n+3)$ exists, it shares a prime $p$ with $a(n+1)a(n+2)$, and $p\nmid a(n)$ by coprimality. Conversely, if a prime $p$ divides $a(n+1)a(n+2)$ but not $a(n)$, some power of $p$ is unused; it is coprime to $a(n)$ and not coprime to $a(n+1)a(n+2)$, so a least such integer exists.\end{proof}
+Lean: \lean{blocked\_iff}. In particular, if the last three terms are $pq,p^2,q^2$ with $p,q$ distinct primes, the sequence stops.
+
+\section{Starts that stop at once}
+Call $m$ \emph{neutral} if it is neither $2$ nor twice a prime. Odd integers are neutral; $4=2\cdot2$ is not.
+
+\begin{lemmaA} If $a(k),a(k+1),a(k+2)$ are odd and $a(0),\dots,a(k+2)$ are all neutral, then at most five more terms follow.\end{lemmaA}
+\begin{proof}
+(i) Suppose the last three terms are odd and all terms so far are neutral. By the rule a new term $m$, if any, has a prime factor $p$ that divides the product of the last two terms and not the term before them; $p$ is odd. The integer $2p$ is unused, since the terms are neutral, and it qualifies. Hence $m\le2p$, so $m=p$ or $m=2p$.
+
+(ii) A term of the form $2p$, $p$ an odd prime, occurs among the first three new terms, or the sequence stops before. Indeed, suppose the first two new terms are odd. By (i) they are primes, $p$ then $q$, and $q\ne p$ divides $a(k+2)\,p$, so $q\mid a(k+2)$. The next term is coprime to $a(k+2)$ and shares a prime with $pq$; this prime is not $q$, so it is $p$. Since $p$ is used, (i) gives the term $2p$.
+
+(iii) Consider the first such term $2p$, preceded by two odd terms $u,v$. The next term, which must be coprime to $u$ and share a prime with $2pv$, is $2$, because $2$ is unused and qualifies and $1$ does not. The one after must be coprime to $v$ and share a prime with $4p$; the integer $4$ is unused, because all earlier terms are neutral except $2p$ and $2$, and it qualifies. So this term is $3$ or $4$, and it is $3$ only if $p=3$. In both cases every prime dividing the last two terms divides $2p$, and the sequence stops by Lemma~\ref{stop}. This makes at most $3+2=5$ new terms.
+\end{proof}
+
+\begin{theorem}\label{odd} If $a(0),a(1),a(2)$ are odd, the length is at most $8$. The start $3,15,21$ attains it: $3,15,21,5,7,10,2,4$.\end{theorem}
+\begin{proof} Lemma~A with $k=0$.\end{proof}
+\begin{theorem}\label{even} If $a(0)$ is even and neutral and $a(1),a(2)$ are odd, the length is at most $9$. The start $12,7,9$ attains it: $12,7,9,35,3,5,6,2,4$.\end{theorem}
+\begin{proof} The term $a(3)$, if it exists, is coprime to an even number, hence odd. Apply Lemma~A with $k=1$.\end{proof}
+Lean: \lean{odd\_starts}, \lean{eight\_attained}, \lean{even\_odd\_odd\_start}, \lean{nine\_attained}.
+
+\section{Long finite sequences and infinite ones}
+\begin{theorem}\label{bounded} Suppose that every start gives a finite sequence. Then for all $y\neq z$ there is a bound $L(y,z)$ such that every start $x,y,z$ has length at most $L(y,z)$.\end{theorem}
+\begin{proof} If $a(3)$ exists, some prime $p\mid yz$ does not divide $x$. At least one of $p,p^2,p^3,p^4$ is not in $\{x,y,z\}$, so $a(3)\le(yz)^4$: only finitely many values $w$ of $a(3)$ occur. Fix such a $w$ and let $S$ be the sequence started at $y,z,w$. By assumption it is finite; let $M(w)$ be its largest term. From $a(4)$ on, $x$ intervenes only as a forbidden value. So if $x>M(w)$ and the start $x,y,z$ has $a(3)=w$, its terms from $y$ on are exactly those of $S$, and its length is that of $S$ plus one. The remaining $x\le\max_wM(w)$ are finitely many, and each gives a finite length.\end{proof}
+Equivalently, arbitrarily long finite sequences with the same second and third values would force the existence of an infinite sequence, possibly from another start. The theorem gives no explicit bound, and it does not say whether lengths are bounded over all starts. Lean: \lean{length\_bounded\_of\_all\_finite}.
+
+\section{Two families where every start stops}
+The same remark, that an early term soon acts only as a forbidden value, reduces some infinite families to finitely many computations.
+
+\begin{proposition}\label{x23} Every start $x,2,3$, with $x\notin\{2,3\}$ a positive integer, gives a finite sequence. The greatest length is $231\,636\,561$, reached for $x=47423$.\end{proposition}
+\begin{proof}[Proof, with computation] Let $x$ be odd. Then $a(3)=4$: it is the least unused integer sharing a prime with $6$, and it is coprime to $x$. From then on the sequence is that of A379263 with $x$ forbidden instead of $1$, and $1$ is never a candidate. So the length is $72\,888$ unless $x$ is a term of A379263 other than $1$ and $3$. There are $37\,478$ such odd terms, and each start was run to its end; for $x=1$ the sequence is A379263 itself.
+
+Let $x$ be even. If $3\mid x$ the sequence stops at once, with $3$ terms. Otherwise $a(3)=9$, the least unused multiple of $3$ that is coprime to $x$. The start $2,3,9$ stops after $21$ terms with largest term $49$, so the length is $22$ for $x>49$; the smaller values were run and give at most $4\,433$ terms, for $x=14$ and $16$.\end{proof}
+
+\begin{proposition}\label{r} Every start $3,2,3r$ with $r$ prime gives a finite sequence. The greatest length is $122\,713\,771$, reached for $3r=48999$ and $3r=49017$.\end{proposition}
+\begin{proof}[Proof, with computation] For $r\ge11$ the next terms are $4,9,8,15$, as in A379263: each is the least unused integer allowed, and $r$ itself is larger. After them $3r$ acts only as a forbidden value. So the length is $72\,888$ if $3r$ is not a term of A379263, in particular if $3r>420\,433$. All $13\,018$ primes $r$ with $3r\le420\,433$, including $r=2,3,5,7$, to which this argument does not apply, were run to their end.\end{proof}
+
+\section{Computations}
+The program stores the used integers as a bit set and looks for the least admissible multiple of each prime of the last two terms. It was run on every start of Table~\ref{tab}, and it reproduces the published terms of A379263. A second program, written separately and slower, was run on the starts $1,2,3$; $13,22,27$; $68439,2,3$; $47423,2,3$; $3,2,48999$ and $3,2,49017$. It gives the same lengths, last terms and largest terms. A third program, which follows the definition directly and was written in a separate session of the same AI model, was run on the $24\,241$ starts up to $30$ of length at most $200\,000$, on the $20\,104$ starts $x,2,3$, $x$ odd, of length at most $10^6$, and on $982$ starts $3,2,3r$ of length at most $200\,000$; it agrees with the published data.
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & Starts up to 30 & $x,2,3$, $x$ odd & $3,2,3r$, $r$ prime\\ \midrule
+Starts run & 24\,360 & 37\,478 & 13\,018\\
+Sequences that stop & 24\,360 & 37\,478 & 13\,018\\
+At most 10 terms & 22\,546 & 2 & 2\\
+Exactly 72\,888 terms & 5 & 360 & 9\,799\\
+More than $10^6$ terms & 80 & 17\,374 & 1\,495\\
+More than $10^8$ terms & 1 & 56 & 5\\
+Ending at $pq,p^2,q^2$, twin primes & 295 & 36\,569 & 12\,944\\
+Greatest length & 231\,634\,854 & 231\,636\,561 & 122\,713\,771\\
+reached for & $13,22,27$ & $47423,2,3$ & $3r=48999$, $49017$\\
+\bottomrule
+\end{tabular}
+\caption{Exhaustive computations. The first column covers all ordered triples of distinct integers from 1 to 30; the second, the odd terms of A379263 other than 1 and 3.}\label{tab}\end{table}
+
+The start $47423,2,3$ ends at $15581\cdot15583,\ 15581^2,\ 15583^2$, and its largest term is $2\,454\,021\,547$. The start $13,22,27$ ends at the same three terms. This last check found that one data file gave lengths too large by $3$ for part of the starts $3,2,3r$, because an auxiliary program counted the start twice; the $2\,077$ starts concerned were all run again, and the published file is the corrected one.
+
+\section{Heuristic and open questions}
+Nearly all long sequences stop at three terms $pq,p^2,q^2$ with twin primes $p,q$. Each pair of twin primes appears to stop a small share of the sequences that reach it. If there are infinitely many twin primes, an infinite sequence would have to avoid infinitely many such traps. This suggests, and does not prove, that every start stops: the sequences are not random.
+\begin{question} Is there a start that gives an infinite sequence? We conjecture that there is none.\end{question}
+\begin{question} Are the lengths unbounded over all starts? By Theorem~\ref{bounded}, if every start stops they are bounded for each fixed pair of second and third values.\end{question}
+\begin{question} Is there an explicit bound for some infinite family of starts, proved without computation, beyond Theorems~\ref{odd} and~\ref{even}?\end{question}
+
+\section{Earlier work and the limits of our search}\label{sec:prior}
+On 23 December 2026 we read the OEIS entry A379263 and the Left to Solve page \cite{lts} with its discussion, and searched Zenodo, DataCite, Hexagon, liuxiv, arXiv, Palomar and GitHub (titles and descriptions) and the web, for the sequence number and for greedy coprimality sequences. We found work on related rules, among them the Yellowstone permutation \cite{yellowstone}, a class of greedy sieve processes \cite{haver} and the Enots Wolley sequence \cite{nichols}, and nothing on A379263 from other starting values. We read only the abstracts of \cite{haver,nichols}, and we did not search journals behind paywalls or unindexed forums. A search without result does not establish priority.
+
+\section*{Limits}
+The computations of Section~6 are not formalised. All three programs were written by the same AI model, and most of the long sequences were computed with one program only. No separate AI system and no human has compared the Lean statements with this text.
+
+\section*{Contributions and use of AI}
+Valentin Strach asked what happens when the three starting values change, whether some start is infinite and whether finite sequences can be arbitrarily long; he directed the work and decided what to publish. Claude (Anthropic, model Claude Opus 5.6, December 2026) found the statements, wrote the proofs, the Lean code, the programs and the text, and ran the computations. The sequence is due to D.~J.~Sycamore, and the fact that A379263 stops is due to CydeWeys with a Gemini model \cite{lts}. The Lean statements depend only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+
+\section*{Code and data availability}
+Lean files (Lean~4 \cite{lean4}, version 4.36.0, and Mathlib \cite{mathlib}, v4.36.0), programs and data are at\\
+\url{https://github.com/ValentinStrach/a379263-starting-values}\\
+(Zenodo: \href{https://doi.org/10.5281/zenodo.25572246}{doi:10.5281/zenodo.25572246}, version 1.0.0; all versions: doi:10.5281/zenodo.25572245).
+Code: Apache License 2.0. Text: CC BY 4.0.
+
+\begin{thebibliography}{99}
+\bibitem{yellowstone} D.~L.~Applegate, H.~Havermann, B.~Selcoe, V.~Shevelev, N.~J.~A.~Sloane, R.~Zumkeller, The Yellowstone permutation, \emph{J. Integer Seq.} \textbf{18} (2015), Article 15.6.7. arXiv:1501.01669.
+\bibitem{haver} T.~Haver, Greedy sieve processes, and eventual prime order in the partial-mask Yellowstone family $Y_S$, manuscript, Zenodo, 2026, doi:10.5281/zenodo.23437752.
+\bibitem{lts} Left to Solve, problem \emph{oeis-a379263}, accepted Lean disproof by CydeWeys (pull request 97722), 30 November 2026, \url{https://lefttosolve.com/p/oeis-a379263}.
+\bibitem{lean4} L.~de Moura, S.~Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction, CADE 28}, LNCS 12699, Springer, 2021, 625--635. doi:10.1007/978-3-030-79876-5\_37.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proc. CPP 2020}, ACM, 367--381. doi:10.1145/3372885.3373824.
+\bibitem{nichols} N.~M.~Nichols, Surjectivity of the Enots Wolley sequence, preprint, 2026, arXiv:2609.18054.
+\bibitem{oeis} OEIS Foundation Inc., The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org}: A379263 (D.~J.~Sycamore, 2024), A098550.
+\end{thebibliography}
+\end{document}

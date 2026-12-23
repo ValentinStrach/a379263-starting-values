@@ -27,6 +27,11 @@ lake build
 Lean 4.36.0, Mathlib v4.36.0. Axioms: propext, Classical.choice, Quot.sound (`lake_build_axioms.txt`).
 Programs: `g++ -O2 -fopenmp code/lst.cpp -o lst` (arguments: file of starts, output file, maximum length) and `g++ -O2 code/verif.cpp -o verif` (arguments: the three starting values; about 1 GB of memory).
 
+## Preprint and archive
+
+- Preprint, not peer reviewed: [alphaXiv 2612.a379263-starting-values](https://www.alphaxiv.org/abs/2612.a379263-starting-values), doi:[10.83249/ng0m-mv30](https://doi.org/10.83249/ng0m-mv30). Source and PDF in `paper/`.
+- Release v1.0.0 on Zenodo: doi:[10.5281/zenodo.25572246](https://doi.org/10.5281/zenodo.25572246) (all versions: doi:[10.5281/zenodo.25572245](https://doi.org/10.5281/zenodo.25572245)).
+
 ## Contributions
 
 Valentin Strach asked the question and directed the work. Claude Opus 5.6 (Anthropic) wrote the proofs, the programs, the Lean code and the texts. Licence: Apache 2.0.

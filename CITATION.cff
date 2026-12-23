@@ -8,6 +8,7 @@ authors:
     affiliation: Progresser en maths
 date-released: 2026-12-23
 version: 1.0.0
+doi: 10.5281/zenodo.25572246
 license: Apache-2.0
 repository-code: "https://github.com/ValentinStrach/a379263-starting-values"
 url: "https://progresser-en-maths.com/suite-a379263-qui-s-arrete/"
