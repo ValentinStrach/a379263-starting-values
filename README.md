@@ -4,6 +4,8 @@ Each new term is the least unused positive integer coprime to a(n-3) and not cop
 
 Not peer reviewed. No external human review, and no independent AI comparison of the Lean statements with the note so far.
 
+Lean theorems registered with Palomar on 24 December 2026: [PALOMAR-2026-12-24-000135](https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000135&version=1) (six theorems, commit `f60a5a0`). Registration is a mechanical check of the proofs; it is not a peer review.
+
 | Result | Lean theorem | File |
 |---|---|---|
 | A term exists unless every prime of the last two terms divides the term to avoid | `blocked_iff` | `A379263/OddStarts.lean` |
